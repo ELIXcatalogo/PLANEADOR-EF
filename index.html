@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Generador de Planeaciones Didácticas de Educación Física alineadas al Plan de Estudio 2022 de la Nueva Escuela Mexicana.">
+  <meta name="theme-color" content="#7a1f2b">
+  <title>Planeador EF · NEM</title>
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- PWA: manifiesto e iconos -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Planeador EF">
+</head>
+<body>
+
+<!-- ============================ ENCABEZADO ============================ -->
+<header class="app-header no-print">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">EF</span>
+    <div>
+      <h1>Planeador EF</h1>
+      <p>Planeación didáctica · Nueva Escuela Mexicana</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="estadoConexion" class="pill pill-off" title="Estado de la conexión">Sin conexión</span>
+    <button id="btnInstalar" class="btn btn-ghost" hidden>Instalar app</button>
+    <button id="btnAjustes" class="btn btn-ghost" aria-label="Ajustes">⚙</button>
+  </div>
+</header>
+
+<!-- ============================== PESTAÑAS ============================= -->
+<nav class="tabs no-print" role="tablist">
+  <button class="tab is-active" data-vista="formulario" role="tab">Formulario</button>
+  <button class="tab" data-vista="documento" role="tab">Planeación</button>
+  <button class="tab" data-vista="guardadas" role="tab">Guardadas <span id="contadorGuardadas" class="badge">0</span></button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ==================================================================
+       VISTA 1 · FORMULARIO DE CAPTURA
+       ================================================================== -->
+  <section id="vista-formulario" class="vista is-active no-print">
+
+    <form id="formPlaneacion" autocomplete="off">
+
+      <!-- ---------- 1. Datos generales ---------- -->
+      <fieldset class="card">
+        <legend><span class="num">1</span> Datos generales</legend>
+
+        <div class="grid grid-2">
+          <label class="campo">
+            <span>Escuela</span>
+            <input type="text" id="escuela" placeholder="Esc. Prim. Benito Juárez">
+          </label>
+          <label class="campo">
+            <span>Clave (CCT)</span>
+            <input type="text" id="cct" placeholder="00DPR0000X">
+          </label>
+          <label class="campo">
+            <span>Docente de Educación Física</span>
+            <input type="text" id="docente" placeholder="Nombre completo">
+          </label>
+          <label class="campo">
+            <span>Ciclo escolar</span>
+            <input type="text" id="ciclo" placeholder="2026 - 2027">
+          </label>
+        </div>
+
+        <div class="grid grid-3">
+          <label class="campo">
+            <span>Nivel <b class="req">*</b></span>
+            <select id="nivel" required>
+              <option value="">Elige…</option>
+              <option value="primaria">Primaria</option>
+              <option value="secundaria">Secundaria</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Grado <b class="req">*</b></span>
+            <select id="grado" required disabled>
+              <option value="">Elige nivel primero</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Grupo</span>
+            <input type="text" id="grupo" placeholder="A">
+          </label>
+        </div>
+
+        <div class="fase-box" id="faseBox" hidden>
+          <strong>Fase NEM detectada:</strong>
+          <span id="faseTexto">—</span>
+        </div>
+
+        <div class="grid grid-3">
+          <label class="campo">
+            <span>N.º de sesiones</span>
+            <input type="number" id="sesiones" min="1" max="20" value="3">
+          </label>
+          <label class="campo">
+            <span>Duración por sesión</span>
+            <select id="duracion">
+              <option>30 minutos</option>
+              <option selected>50 minutos</option>
+              <option>60 minutos</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Periodo</span>
+            <input type="text" id="periodo" placeholder="Del 1 al 15 de octubre">
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- ---------- 2. Elementos curriculares ---------- -->
+      <fieldset class="card">
+        <legend><span class="num">2</span> Elementos curriculares</legend>
+
+        <p class="nota">
+          Campo formativo: <b>De lo Humano y lo Comunitario</b> · Contenidos y PDA oficiales
+          del Programa Sintético de la fase que corresponda.
+        </p>
+
+        <label class="switch">
+          <input type="checkbox" id="soloEF" checked>
+          <span>Mostrar solo los contenidos de Educación Física</span>
+        </label>
+
+        <label class="campo">
+          <span>Contenido <b class="req">*</b></span>
+          <select id="contenido" required disabled>
+            <option value="">Elige nivel y grado primero</option>
+          </select>
+        </label>
+
+        <div class="campo">
+          <span class="etiqueta">Procesos de Desarrollo de Aprendizaje (PDA) <b class="req">*</b></span>
+          <div id="listaPDA" class="opciones opciones-pda">
+            <p class="vacio">Selecciona un contenido para ver sus PDA.</p>
+          </div>
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta">Ejes articuladores</span>
+          <div id="listaEjes" class="opciones opciones-chips"></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="campo">
+            <span class="etiqueta">Elementos centrales de EF</span>
+            <div id="listaElementos" class="opciones opciones-chips"></div>
+          </div>
+          <div class="campo">
+            <span class="etiqueta">Capacidades a estimular</span>
+            <div id="listaCapacidades" class="opciones opciones-chips"></div>
+          </div>
+        </div>
+
+        <label class="campo">
+          <span>Vinculación con otros campos formativos <i>(opcional)</i></span>
+          <input type="text" id="vinculacion" placeholder="Saberes y Pensamiento Científico: medición del pulso">
+        </label>
+      </fieldset>
+
+      <!-- ---------- 3. Contexto y recursos ---------- -->
+      <fieldset class="card">
+        <legend><span class="num">3</span> Contexto y recursos</legend>
+
+        <label class="campo">
+          <span>Problema o situación de la comunidad <b class="req">*</b></span>
+          <textarea id="problema" rows="3" required
+            placeholder="Ej.: En la colonia hay pocos espacios seguros para jugar y las familias reportan que los niños pasan la tarde frente a pantallas."></textarea>
+        </label>
+
+        <label class="campo">
+          <span>Diagnóstico del grupo <i>(opcional)</i></span>
+          <textarea id="diagnostico" rows="2"
+            placeholder="Ej.: 32 alumnos, 2 con discapacidad motriz leve, buen nivel de cooperación, dificultad para respetar reglas."></textarea>
+        </label>
+
+        <div class="grid grid-2">
+          <label class="campo">
+            <span>Espacio disponible</span>
+            <select id="espacio">
+              <option>Patio cívico</option>
+              <option>Cancha de usos múltiples</option>
+              <option>Área verde</option>
+              <option>Gimnasio techado</option>
+              <option>Salón de clases</option>
+              <option>Espacio reducido / pasillo</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Materiales disponibles <b class="req">*</b></span>
+            <input type="text" id="materiales" required placeholder="10 pelotas, 20 conos, aros, cuerdas, gises">
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- ---------- 4. Enfoque didáctico ---------- -->
+      <fieldset class="card">
+        <legend><span class="num">4</span> Enfoque didáctico</legend>
+
+        <label class="campo">
+          <span>Metodología sociocrítica <b class="req">*</b></span>
+          <select id="metodologia" required></select>
+        </label>
+        <p class="nota" id="notaMetodologia"></p>
+
+        <div class="campo">
+          <span class="etiqueta">Estrategias didácticas de Educación Física</span>
+          <div id="listaEstrategias" class="opciones opciones-chips"></div>
+        </div>
+
+        <div class="campo">
+          <span class="etiqueta">Instrumentos de evaluación formativa</span>
+          <div id="listaInstrumentos" class="opciones opciones-chips"></div>
+        </div>
+
+        <label class="campo">
+          <span>Ajustes razonables / inclusión <i>(opcional)</i></span>
+          <textarea id="ajustes" rows="2"
+            placeholder="Ej.: un alumno usa silla de ruedas; adaptar distancias y permitir desplazamiento con implemento."></textarea>
+        </label>
+      </fieldset>
+
+      <!-- ---------- Acciones ---------- -->
+      <div class="acciones">
+        <button type="submit" id="btnGenerar" class="btn btn-primario">Generar planeación</button>
+        <button type="button" id="btnLimpiar" class="btn btn-ghost">Limpiar formulario</button>
+      </div>
+      <p class="nota nota-centro" id="notaModo"></p>
+
+    </form>
+  </section>
+
+  <!-- ==================================================================
+       VISTA 2 · DOCUMENTO GENERADO
+       ================================================================== -->
+  <section id="vista-documento" class="vista">
+
+    <div class="acciones acciones-doc no-print">
+      <button id="btnPDF" class="btn btn-primario">Exportar a PDF</button>
+      <button id="btnGuardar" class="btn">Guardar</button>
+      <button id="btnRegenerar" class="btn btn-ghost">Volver a generar</button>
+    </div>
+
+    <!-- Aquí se dibuja la planeación -->
+    <article id="documento" class="documento">
+      <p class="vacio">Todavía no has generado ninguna planeación. Llena el formulario y presiona <b>Generar planeación</b>.</p>
+    </article>
+  </section>
+
+  <!-- ==================================================================
+       VISTA 3 · PLANEACIONES GUARDADAS
+       ================================================================== -->
+  <section id="vista-guardadas" class="vista no-print">
+    <div class="card">
+      <h2>Planeaciones guardadas en este dispositivo</h2>
+      <p class="nota">Se guardan dentro del celular o la computadora. Funcionan sin internet y no se borran al cerrar la app.</p>
+      <div id="listaGuardadas"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================ PANEL AJUSTES ========================= -->
+<div id="modalAjustes" class="modal no-print" hidden>
+  <div class="modal-caja">
+    <h2>Ajustes</h2>
+
+    <label class="campo">
+      <span>Llave de Google AI Studio (API Key)</span>
+      <input type="password" id="apiKeyInput" placeholder="AIza…">
+    </label>
+    <p class="nota">
+      Se guarda únicamente en este dispositivo. Si la dejas vacía, la app genera la
+      planeación con la plantilla interna (modo sin conexión).
+      <br><br>
+      <b>Cómo conseguirla gratis:</b> entra a <code>aistudio.google.com/apikey</code>,
+      inicia sesión con tu cuenta de Google, presiona <i>Create API key</i> y copia el texto que aparece.
+    </p>
+
+    <label class="switch">
+      <input type="checkbox" id="usarIA">
+      <span>Usar Inteligencia Artificial cuando haya internet</span>
+    </label>
+
+    <div class="acciones">
+      <button id="btnGuardarAjustes" class="btn btn-primario">Guardar ajustes</button>
+      <button id="btnCerrarAjustes" class="btn btn-ghost">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== CARGANDO ============================ -->
+<div id="cargando" class="cargando no-print" hidden>
+  <div class="cargando-caja">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="cargandoTexto">Generando tu planeación…</p>
+  </div>
+</div>
+
+<!-- ============================== AVISOS ============================== -->
+<div id="aviso" class="aviso no-print" hidden></div>
+
+<!-- ============================== SCRIPTS ============================= -->
+<script src="catalogo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

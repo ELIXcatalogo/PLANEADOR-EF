@@ -1,0 +1,475 @@
+/* =====================================================================
+   styles.css — Planeador EF · NEM
+   Diseño limpio, responsivo y con estilos de impresión para el PDF.
+   ===================================================================== */
+
+/* ----------------------------- 1. Colores ---------------------------- */
+:root{
+  --vino:#7a1f2b;
+  --vino-osc:#5c1520;
+  --vino-claro:#f7edee;
+  --oro:#b8860b;
+  --texto:#1c1917;
+  --texto-suave:#57534e;
+  --linea:#e3ded9;
+  --fondo:#f6f4f1;
+  --tarjeta:#ffffff;
+  --ok:#15803d;
+  --alerta:#b45309;
+  --radio:14px;
+  --sombra:0 1px 2px rgba(28,25,23,.06), 0 8px 24px rgba(28,25,23,.06);
+  --fuente:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ----------------------------- 2. Base ------------------------------- */
+*{ box-sizing:border-box; }
+
+/* Todo lo que lleve el atributo "hidden" queda realmente oculto.
+   (Necesario porque más abajo hay reglas con display:grid o display:flex.) */
+[hidden]{ display:none !important; }
+
+html{ -webkit-text-size-adjust:100%; }
+
+body{
+  margin:0;
+  font-family:var(--fuente);
+  font-size:16px;
+  line-height:1.55;
+  color:var(--texto);
+  background:var(--fondo);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+h1,h2,h3,h4{ margin:0 0 .4em; line-height:1.25; }
+
+.wrap{
+  max-width:900px;
+  margin:0 auto;
+  padding:16px 14px 60px;
+}
+
+/* --------------------------- 3. Encabezado --------------------------- */
+.app-header{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 14px;
+  padding-top:calc(12px + env(safe-area-inset-top));
+  background:var(--vino);
+  color:#fff;
+  box-shadow:0 2px 12px rgba(0,0,0,.18);
+}
+
+.brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+
+.brand-mark{
+  display:grid; place-items:center;
+  width:38px; height:38px; flex:0 0 38px;
+  border-radius:11px;
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.28);
+  font-weight:800; letter-spacing:.5px; font-size:15px;
+}
+
+.app-header h1{ font-size:1.05rem; margin:0; }
+.app-header p{ margin:0; font-size:.72rem; opacity:.85; }
+
+.header-actions{ display:flex; align-items:center; gap:8px; }
+
+.pill{
+  font-size:.66rem; font-weight:700; letter-spacing:.3px;
+  padding:4px 9px; border-radius:999px; white-space:nowrap;
+}
+.pill-on{  background:rgba(255,255,255,.2); color:#eafce9; }
+.pill-off{ background:rgba(0,0,0,.25);      color:#ffd9d9; }
+
+/* --------------------------- 4. Pestañas ----------------------------- */
+.tabs{
+  position:sticky; top:62px; z-index:20;
+  display:flex; gap:4px;
+  padding:8px 10px;
+  background:var(--tarjeta);
+  border-bottom:1px solid var(--linea);
+  overflow-x:auto;
+}
+
+.tab{
+  flex:1 0 auto;
+  padding:9px 14px;
+  border:0; border-radius:999px;
+  background:transparent;
+  color:var(--texto-suave);
+  font:inherit; font-size:.88rem; font-weight:600;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.tab.is-active{ background:var(--vino-claro); color:var(--vino); }
+
+.badge{
+  display:inline-block; min-width:19px; padding:1px 5px;
+  border-radius:999px; background:var(--vino); color:#fff;
+  font-size:.68rem; font-weight:700; text-align:center;
+}
+
+/* ---------------------------- 5. Vistas ------------------------------ */
+.vista{ display:none; }
+.vista.is-active{ display:block; animation:aparece .18s ease-out; }
+
+@keyframes aparece{ from{opacity:0; transform:translateY(4px);} to{opacity:1;} }
+
+/* --------------------------- 6. Tarjetas ----------------------------- */
+.card{
+  background:var(--tarjeta);
+  border:1px solid var(--linea);
+  border-radius:var(--radio);
+  box-shadow:var(--sombra);
+  padding:18px 16px;
+  margin:0 0 16px;
+}
+
+fieldset.card{ min-width:0; }
+
+legend{
+  display:flex; align-items:center; gap:9px;
+  padding:0 6px;
+  font-weight:700; font-size:1rem; color:var(--vino-osc);
+}
+
+.num{
+  display:grid; place-items:center;
+  width:24px; height:24px;
+  border-radius:8px;
+  background:var(--vino); color:#fff;
+  font-size:.78rem; font-weight:800;
+}
+
+/* ---------------------------- 7. Campos ------------------------------ */
+.grid{ display:grid; gap:12px; }
+.grid-2{ grid-template-columns:1fr 1fr; }
+.grid-3{ grid-template-columns:repeat(3,1fr); }
+
+.campo{ display:block; margin:0 0 13px; min-width:0; }
+
+.campo > span,
+.etiqueta{
+  display:block;
+  margin-bottom:5px;
+  font-size:.8rem; font-weight:700;
+  color:var(--texto-suave);
+  letter-spacing:.2px;
+}
+.campo i{ font-weight:400; color:#a8a29e; }
+.req{ color:#b91c1c; }
+
+input[type=text], input[type=number], input[type=password], select, textarea{
+  width:100%;
+  padding:11px 12px;
+  border:1px solid var(--linea);
+  border-radius:10px;
+  background:#fff;
+  font:inherit; font-size:.94rem; color:var(--texto);
+  -webkit-appearance:none; appearance:none;
+}
+
+select{
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%2357534e' stroke-width='2' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  padding-right:34px;
+}
+
+input:focus, select:focus, textarea:focus{
+  outline:none;
+  border-color:var(--vino);
+  box-shadow:0 0 0 3px rgba(122,31,43,.13);
+}
+
+input:disabled, select:disabled{ background:#f5f5f4; color:#a8a29e; }
+
+textarea{ resize:vertical; line-height:1.5; }
+
+.nota{
+  margin:0 0 12px;
+  font-size:.8rem; line-height:1.5; color:var(--texto-suave);
+}
+.nota-centro{ text-align:center; }
+.nota code{ background:#f0eeeb; padding:1px 5px; border-radius:5px; font-size:.95em; }
+
+.vacio{
+  margin:0; padding:14px;
+  color:#a8a29e; font-size:.86rem; text-align:center;
+}
+
+/* --------------------- 8. Casillas y opciones ------------------------ */
+.opciones{ display:flex; flex-wrap:wrap; gap:8px; }
+
+.opciones-pda{ flex-direction:column; gap:9px; }
+
+.opcion{
+  display:flex; align-items:flex-start; gap:9px;
+  padding:10px 12px;
+  border:1px solid var(--linea);
+  border-radius:11px;
+  background:#fff;
+  cursor:pointer;
+  font-size:.87rem; line-height:1.45;
+  transition:border-color .12s, background .12s;
+}
+.opcion:has(input:checked){
+  border-color:var(--vino);
+  background:var(--vino-claro);
+}
+.opcion input{ margin:3px 0 0; accent-color:var(--vino); flex:0 0 auto; }
+
+.opciones-chips .opcion{ flex:1 1 auto; min-width:150px; align-items:center; }
+
+.switch{
+  display:flex; align-items:center; gap:9px;
+  margin:0 0 14px;
+  font-size:.86rem; font-weight:600; color:var(--texto-suave);
+  cursor:pointer;
+}
+.switch input{ width:18px; height:18px; accent-color:var(--vino); }
+
+.fase-box{
+  margin:2px 0 14px;
+  padding:11px 13px;
+  border-left:4px solid var(--oro);
+  border-radius:0 10px 10px 0;
+  background:#fdf8ec;
+  font-size:.88rem;
+}
+.fase-box strong{ color:var(--vino-osc); }
+
+/* ---------------------------- 9. Botones ----------------------------- */
+.acciones{
+  display:flex; flex-wrap:wrap; gap:10px;
+  margin:6px 0 4px;
+}
+.acciones-doc{ margin-bottom:16px; }
+
+.btn{
+  flex:1 1 auto;
+  padding:13px 18px;
+  border:1px solid var(--linea);
+  border-radius:11px;
+  background:#fff;
+  color:var(--texto);
+  font:inherit; font-size:.93rem; font-weight:700;
+  cursor:pointer;
+  transition:transform .08s, box-shadow .12s, background .12s;
+}
+.btn:active{ transform:scale(.985); }
+
+.btn-primario{
+  background:var(--vino); border-color:var(--vino); color:#fff;
+  box-shadow:0 4px 14px rgba(122,31,43,.28);
+}
+.btn-primario:hover{ background:var(--vino-osc); }
+
+.btn-ghost{ background:transparent; color:var(--texto-suave); }
+
+.header-actions .btn{
+  flex:0 0 auto;
+  padding:7px 11px; font-size:.8rem;
+  background:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.3);
+  color:#fff;
+}
+
+.btn-mini{
+  flex:0 0 auto;
+  padding:7px 12px; font-size:.8rem; font-weight:600;
+}
+.btn-peligro{ color:#b91c1c; border-color:#f3d0d0; }
+
+/* ------------------------ 10. Documento final ------------------------ */
+.documento{
+  background:#fff;
+  border:1px solid var(--linea);
+  border-radius:var(--radio);
+  box-shadow:var(--sombra);
+  padding:22px 18px;
+  font-size:.9rem;
+}
+
+.doc-encabezado{
+  text-align:center;
+  border-bottom:3px double var(--vino);
+  padding-bottom:12px;
+  margin-bottom:18px;
+}
+.doc-encabezado h2{
+  margin:0 0 2px;
+  font-size:1.12rem; color:var(--vino-osc);
+  text-transform:uppercase; letter-spacing:.5px;
+}
+.doc-encabezado p{ margin:0; font-size:.78rem; color:var(--texto-suave); }
+
+.doc-seccion{ margin:0 0 20px; }
+
+.doc-seccion > h3{
+  margin:0 0 8px;
+  padding:7px 11px;
+  background:var(--vino);
+  color:#fff;
+  border-radius:8px;
+  font-size:.83rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.6px;
+}
+
+.doc-tabla{
+  width:100%;
+  border-collapse:collapse;
+  font-size:.83rem;
+  table-layout:fixed;
+}
+.doc-tabla th, .doc-tabla td{
+  border:1px solid var(--linea);
+  padding:8px 10px;
+  text-align:left;
+  vertical-align:top;
+  word-wrap:break-word;
+  overflow-wrap:anywhere;
+}
+.doc-tabla th{
+  background:var(--vino-claro);
+  color:var(--vino-osc);
+  font-weight:700;
+  width:34%;
+}
+.doc-tabla thead th{ width:auto; text-align:center; }
+
+.tabla-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+
+.doc-tabla ul{ margin:0; padding-left:17px; }
+.doc-tabla li{ margin-bottom:3px; }
+
+.momento{
+  font-weight:700; color:var(--vino-osc);
+  text-transform:uppercase; font-size:.76rem; letter-spacing:.5px;
+}
+
+.doc-firmas{
+  display:flex; flex-wrap:wrap; gap:24px;
+  margin-top:34px;
+}
+.firma{
+  flex:1 1 200px; text-align:center;
+  border-top:1px solid var(--texto);
+  padding-top:6px; font-size:.78rem; color:var(--texto-suave);
+}
+
+.doc-pie{
+  margin-top:22px; padding-top:10px;
+  border-top:1px solid var(--linea);
+  font-size:.7rem; color:#a8a29e; text-align:center;
+}
+
+/* ------------------------ 11. Guardadas ------------------------------ */
+.guardada{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+  padding:13px 0;
+  border-bottom:1px solid var(--linea);
+}
+.guardada:last-child{ border-bottom:0; }
+.guardada-info{ flex:1 1 200px; min-width:0; }
+.guardada-info strong{ display:block; font-size:.9rem; }
+.guardada-info small{ color:var(--texto-suave); font-size:.76rem; }
+
+/* -------------------------- 12. Modal -------------------------------- */
+.modal{
+  position:fixed; inset:0; z-index:60;
+  display:grid; place-items:center;
+  padding:16px;
+  background:rgba(28,25,23,.55);
+  backdrop-filter:blur(2px);
+}
+.modal-caja{
+  width:100%; max-width:460px;
+  max-height:88vh; overflow-y:auto;
+  background:#fff;
+  border-radius:16px;
+  padding:20px 18px;
+  box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+.modal-caja h2{ font-size:1.05rem; color:var(--vino-osc); }
+
+/* ------------------------ 13. Cargando / aviso ----------------------- */
+.cargando{
+  position:fixed; inset:0; z-index:70;
+  display:grid; place-items:center;
+  background:rgba(28,25,23,.6);
+}
+.cargando-caja{
+  background:#fff; border-radius:16px;
+  padding:26px 30px; text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,.3);
+}
+.cargando-caja p{ margin:14px 0 0; font-size:.88rem; font-weight:600; }
+
+.spinner{
+  width:36px; height:36px; margin:0 auto;
+  border:3px solid var(--vino-claro);
+  border-top-color:var(--vino);
+  border-radius:50%;
+  animation:gira .8s linear infinite;
+}
+@keyframes gira{ to{ transform:rotate(360deg); } }
+
+.aviso{
+  position:fixed; left:50%; bottom:22px; z-index:80;
+  transform:translateX(-50%);
+  max-width:92vw;
+  padding:12px 18px;
+  border-radius:12px;
+  background:var(--texto); color:#fff;
+  font-size:.86rem; font-weight:600;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+  animation:aparece .2s ease-out;
+}
+.aviso.ok{    background:var(--ok); }
+.aviso.error{ background:#b91c1c; }
+.aviso.info{  background:var(--alerta); }
+
+/* -------------------- 14. Pantallas pequeñas ------------------------- */
+@media (max-width:640px){
+  .grid-2, .grid-3{ grid-template-columns:1fr; }
+  .wrap{ padding:12px 10px 50px; }
+  .card{ padding:15px 13px; }
+  .documento{ padding:16px 12px; }
+  .app-header p{ display:none; }
+  .doc-tabla{ font-size:.79rem; }
+  .doc-tabla th{ width:38%; }
+}
+
+/* ------------------------ 15. Impresión / PDF ------------------------ */
+@media print{
+  @page{ size:A4 portrait; margin:12mm 10mm; }
+
+  .no-print, .app-header, .tabs{ display:none !important; }
+
+  body{ background:#fff; font-size:11pt; }
+  .wrap{ max-width:none; padding:0; }
+
+  /* Al imprimir siempre se manda el documento, esté o no visible */
+  .vista{ display:none !important; }
+  #vista-documento{ display:block !important; }
+
+  .documento{
+    border:0; box-shadow:none; border-radius:0; padding:0;
+    font-size:10pt;
+  }
+  .doc-seccion{ break-inside:avoid; page-break-inside:avoid; }
+  .doc-seccion > h3{
+    background:var(--vino) !important;
+    color:#fff !important;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .doc-tabla th{
+    background:var(--vino-claro) !important;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .doc-tabla{ font-size:9.5pt; }
+  .tabla-scroll{ overflow:visible; }
+  tr, td, th{ page-break-inside:avoid; }
+}
